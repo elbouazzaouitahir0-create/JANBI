@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1264e8">
+<title>JANBI | جنبي</title>
+<style>
+:root{--blue:#1264e8;--blue2:#0b4fc4;--bg:#f3f6fc;--ink:#17243b;--muted:#718096;--card:#fff;--line:#e7edf6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Tahoma,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#0b4fc4,#2584ff);color:#fff;padding:18px 16px 16px;border-radius:0 0 24px 24px;box-shadow:0 8px 24px #1264e82b}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-size:27px;font-weight:900;letter-spacing:1px}.brand small{display:block;font-size:12px;font-weight:500;letter-spacing:0}
+.cityline{margin-top:17px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+button,select,input,textarea{font:inherit}button{border:0;cursor:pointer}
+.citybtn{background:#ffffff20;color:white;border:1px solid #ffffff60;border-radius:12px;padding:10px 12px}
+.wrap{max-width:680px;margin:auto;padding:15px 13px 90px}
+.notice{background:#eaf2ff;color:#174b9d;padding:12px;border-radius:13px;font-size:13px;line-height:1.7;margin-bottom:13px}
+.composer,.post,.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:13px;box-shadow:0 3px 14px #1b37600a}
+.composer textarea{width:100%;border:0;outline:0;resize:vertical;min-height:65px;color:var(--ink)}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.primary{background:var(--blue);color:white;padding:10px 17px;border-radius:11px;font-weight:bold}
+.soft{background:#edf4ff;color:var(--blue);padding:9px 12px;border-radius:10px}
+h3{font-size:16px;margin:4px 0 12px}.posthead{display:flex;align-items:center;gap:10px}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e5efff;color:#1456bd;font-weight:bold;font-size:17px}
+.meta{font-size:12px;color:var(--muted);margin-top:4px}.post p{line-height:1.8;margin:13px 0}.postfoot{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}.postfoot button{background:#f3f6fc;color:#40516c;border-radius:10px;padding:8px 12px}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:13px}.tab{white-space:nowrap;background:white;color:#53627a;border:1px solid var(--line);border-radius:20px;padding:9px 14px}.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.section{display:none}.section.active{display:block}
+.group{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.group:last-child{border:0}
+.tag{font-size:11px;background:#eaf2ff;color:#1555b7;border-radius:20px;padding:5px 8px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+.bottom button{background:none;color:#65748b;font-size:11px;display:grid;gap:4px;justify-items:center}.bottom button.active{color:var(--blue);font-weight:bold}.ico{font-size:20px}
+select{background:#fff;color:#174b9d;border:1px solid #ffffff70;border-radius:10px;padding:9px;max-width:170px}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:22px}.post-actions{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}.post-actions button{background:#f3f6fc;color:#40516c;border-radius:10px;padding:8px 11px;font-size:13px}.comment-box{display:flex;gap:7px;margin-top:10px}.comment-box input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:9px}.comments{font-size:13px;line-height:1.7;margin-top:8px}.small-btn{background:#edf4ff;color:var(--blue);border-radius:9px;padding:8px 10px}
+footer{text-align:center;color:#94a0b2;font-size:11px;padding:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">JANBI <small>العالم أقرب مما تتخيل</small></div><div aria-label="الإشعارات">🔔</div></div>
+ <div class="cityline"><div><div style="font-size:12px;opacity:.85">مجتمعك المحلي</div><strong id="cityLabel">سطات</strong></div>
+ <select id="citySelect" aria-label="اختر المدينة">
+  <option>سطات</option><option>الدار البيضاء</option><option>الرباط</option><option>مراكش</option><option>آسفي</option><option>الجديدة</option><option>بني ملال</option><option>فاس</option><option>طنجة</option><option>أكادير</option><option>وجدة</option>
+ </select></div>
+</header>
+<main class="wrap">
+ <div class="notice">📍 يعرض JANBI محتوى المدينة التي تختارها فقط في هذا النموذج التجريبي. لا نعرض موقعك الدقيق أو مكان وجودك المباشر.</div>
+ <section class="panel" id="accountPanel">
+  <h3>حساب JANBI</h3>
+  <div id="signedOut">
+   <input id="displayName" placeholder="اسم العرض" maxlength="40" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
+   <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
+   <input id="password" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="current-password" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
+   <div class="actions"><button class="primary" id="signupBtn">إنشاء حساب</button><button class="soft" id="loginBtn">تسجيل الدخول</button></div>
+  </div>
+  <div id="signedIn" hidden><strong id="userLabel"></strong><p class="meta">أنت مسجل الدخول.</p>
+<label class="meta" for="profileCity">مدينتي الظاهرة في JANBI</label>
+<select id="profileCity" style="display:block;margin:7px 0 10px;color:#174b9d;border:1px solid var(--line)">
+<option>سطات</option><option>الدار البيضاء</option><option>الرباط</option><option>مراكش</option><option>آسفي</option><option>الجديدة</option><option>بني ملال</option><option>فاس</option><option>طنجة</option><option>أكادير</option><option>وجدة</option></select>
+<button class="soft" id="saveProfileBtn">حفظ المدينة</button>
+<button class="soft" id="logoutBtn">تسجيل الخروج</button></div>
+  <p class="meta" id="accountStatus" role="status">سجّل الدخول لنشر منشوراتك وحفظها.</p>
+ </section>
+ <nav class="tabs">
+  <button class="tab active" data-tab="feed">منشورات المدينة</button>
+  <button class="tab" data-tab="groups">المجموعات</button>
+  <button class="tab" data-tab="about">عن JANBI</button>
+ </nav>
+ <section id="feed" class="section active">
+  <div class="composer">
+   <textarea id="postText" placeholder="ماذا تريد أن تشارك مع مجتمع مدينتك؟"></textarea>
+   <div class="actions"><span style="font-size:12px;color:#718096">✍️ منشور نصي تجريبي</span><button class="primary" id="publish">نشر</button></div>
+  </div>
+  <div id="posts"><div class="empty">سجّل الدخول لعرض منشورات المدينة.</div></div>
+ </section>
+ <section id="groups" class="section">
+  <div class="panel"><h3>مجموعات مدينتك</h3>
+   <div class="group"><div><strong>أنشطة وفعاليات المدينة</strong><div class="meta">أخبار وأنشطة عامة</div></div><span class="tag">انضمام</span></div>
+   <div class="group"><div><strong>التقنية والبرمجة</strong><div class="meta">تعلم ومشاركة المعرفة</div></div><span class="tag">انضمام</span></div>
+   <div class="group"><div><strong>الرياضة والهوايات</strong><div class="meta">اهتمامات مشتركة</div></div><span class="tag">انضمام</span></div>
+   <div class="group"><div><strong>مبادرات تطوعية</strong><div class="meta">أفكار لخدمة المجتمع</div></div><span class="tag">انضمام</span></div>
+  </div>
+ </section>
+ <section id="about" class="section">
+  <div class="panel"><h3>ما هو JANBI؟</h3><p style="line-height:1.9">JANBI شبكة اجتماعية محلية تساعد الناس على متابعة المنشورات والمجموعات والأنشطة حسب المدينة. يمكنك نشر محتوى نصي والتفاعل معه. المجموعات والمحادثات المباشرة ستضاف بعد تجهيز قواعدها وإشرافها.</p><div class="notice">السلامة أولاً: لا تشارك عنوانك أو رقم هاتفك علناً. سيحتاج الإصدار الحقيقي إلى إعدادات خصوصية وإبلاغ وحظر وإشراف مناسب.</div></div>
+ </section>
+ <footer>JANBI © نموذج أولي متصل بـ Firebase<br><span id="firebaseStatus">جارٍ تهيئة الاتصال...</span></footer>
+</main>
+<nav class="bottom">
+ <button class="active" data-tab="feed"><span class="ico">⌂</span>الرئيسية</button>
+ <button data-tab="groups"><span class="ico">♧</span>المجموعات</button>
+ <button data-tab="about"><span class="ico">ⓘ</span>حسابي</button>
+</nav>
+<script>
+const citySelect=document.getElementById('citySelect');
+const cityLabel=document.getElementById('cityLabel');
+citySelect.addEventListener('change',()=>{cityLabel.textContent=citySelect.value; if(window.janbiLoadPosts) window.janbiLoadPosts();});
+function showTab(id){
+ document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, addDoc, query, where, getDocs, serverTimestamp, updateDoc, increment, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBlA_C_cwZVqgcS9iwzgFfPEPzm4tVYnu0",
+ authDomain: "janbi-96ff6.firebaseapp.com",
+ projectId: "janbi-96ff6",
+ storageBucket: "janbi-96ff6.firebasestorage.app",
+ messagingSenderId: "16076376775",
+ appId: "1:16076376775:web:272daea9c65f5ccb4e4ce2"
+};
+
+const status = document.getElementById("accountStatus");
+const firebaseStatus = document.getElementById("firebaseStatus");
+const signedOut = document.getElementById("signedOut");
+const signedIn = document.getElementById("signedIn");
+const postsBox = document.getElementById("posts");
+let currentUser = null;
+let currentName = "";
+const blockedUsers = new Set();
+
+function showError(error) {
+ const messages = {
+  "auth/email-already-in-use":"هذا البريد مسجل من قبل.",
+  "auth/invalid-email":"البريد الإلكتروني غير صحيح.",
+  "auth/weak-password":"كلمة المرور ضعيفة؛ استعمل 8 أحرف على الأقل.",
+  "auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.",
+  "auth/network-request-failed":"تعذر الاتصال؛ تحقق من الإنترنت."
+ };
+ status.textContent = messages[error.code] || ("حدث خطأ: " + error.message);
+}
+function safeText(tag, value, className) {
+ const el=document.createElement(tag); el.textContent=value || ""; if(className) el.className=className; return el;
+}
+function renderPosts(items) {
+ postsBox.replaceChildren();
+ items.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ for(const item of items) {
+  if(blockedUsers.has(item.uid)) continue;
+  const article=document.createElement("article"); article.className="post";
+  const head=document.createElement("div"); head.className="posthead";
+  head.append(safeText("div",(item.name||"م").slice(0,1),"avatar"));
+  const details=document.createElement("div");
+  details.append(safeText("strong",item.name||"عضو JANBI"));
+  details.append(safeText("div","من "+(item.city||""),"meta"));
+  head.append(details); article.append(head,safeText("p",item.text));
+  const actions=document.createElement("div"); actions.className="post-actions";
+  const like=document.createElement("button"); like.textContent="♡ إعجاب ("+(item.likesCount||0)+")";
+  like.addEventListener("click",()=>toggleLike(item.id));
+  const comment=document.createElement("button"); comment.textContent="💬 التعليقات";
+  comment.addEventListener("click",()=>loadComments(item.id,article));
+  const report=document.createElement("button"); report.textContent="⚑ إبلاغ";
+  report.addEventListener("click",()=>reportPost(item.id,item.uid));
+  const block=document.createElement("button"); block.textContent="حظر الحساب";
+  block.addEventListener("click",()=>blockUser(item.uid));
+  actions.append(like,comment,report,block); article.append(actions); postsBox.append(article);
+ }
+ if(!postsBox.children.length) postsBox.append(safeText("div","لا توجد منشورات لعرضها في هذه المدينة.","empty"));
+}
+async function toggleLike(postId) {
+ if(!currentUser){status.textContent="سجّل الدخول أولاً.";return;}
+ try {
+  const ref=doc(db,"posts",postId,"likes",currentUser.uid);
+  if((await getDoc(ref)).exists()){status.textContent="سبق أن أعجبت بهذا المنشور.";return;}
+  await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp()});
+  await updateDoc(doc(db,"posts",postId),{likesCount:increment(1)});
+  window.janbiLoadPosts();
+ } catch(e){status.textContent="تعذر تسجيل الإعجاب. تحقق من قواعد Firestore.";}
+}
+async function loadComments(postId,article) {
+ let area=article.querySelector(".comments"); if(area){area.remove();return;}
+ area=document.createElement("div");area.className="comments";area.textContent="جارٍ تحميل التعليقات...";article.append(area);
+ try {
+  const snap=await getDocs(collection(db,"posts",postId,"comments"));area.replaceChildren();
+  snap.forEach(d=>{const row=document.createElement("div");row.textContent=(d.data().name||"عضو")+": "+(d.data().text||"");area.append(row);});
+  const form=document.createElement("div");form.className="comment-box";
+  const input=document.createElement("input");input.maxLength=300;input.placeholder="اكتب تعليقاً محترماً...";
+  const send=document.createElement("button");send.className="small-btn";send.textContent="إرسال";
+  send.addEventListener("click",async()=>{
+   const text=input.value.trim();if(!text||!currentUser)return;
+   try{await addDoc(collection(db,"posts",postId,"comments"),{uid:currentUser.uid,name:currentName,text,createdAt:serverTimestamp()});input.value="";area.remove();loadComments(postId,article);}
+   catch(e){status.textContent="تعذر إرسال التعليق. تحقق من قواعد Firestore.";}
+  });
+  form.append(input,send);area.append(form);
+ } catch(e){area.textContent="تعذر تحميل التعليقات. تحقق من قواعد Firestore.";}
+}
+async function reportPost(postId,ownerUid) {
+ if(!currentUser)return;
+ const reason=prompt("سبب الإبلاغ باختصار:");
+ if(!reason||!reason.trim())return;
+ try{await addDoc(collection(db,"reports"),{postId,ownerUid,reporterUid:currentUser.uid,reason:reason.trim().slice(0,300),createdAt:serverTimestamp(),status:"new"});status.textContent="تم إرسال البلاغ للمراجعة.";}
+ catch(e){status.textContent="تعذر إرسال البلاغ. تحقق من قواعد Firestore.";}
+}
+async function blockUser(uid) {
+ if(!currentUser||uid===currentUser.uid)return;
+ if(!confirm("إخفاء منشورات هذا الحساب؟"))return;
+ try{await setDoc(doc(db,"users",currentUser.uid,"blocked",uid),{uid,createdAt:serverTimestamp()});blockedUsers.add(uid);window.janbiLoadPosts();status.textContent="تم حظر الحساب وإخفاء منشوراته.";}
+ catch(e){status.textContent="تعذر الحظر. تحقق من قواعد Firestore.";}
+}
+async function loadBlockedUsers(){
+ blockedUsers.clear();if(!currentUser)return;
+ try{const snap=await getDocs(collection(db,"users",currentUser.uid,"blocked"));snap.forEach(d=>blockedUsers.add(d.id));}catch(e){console.warn(e);}
+}
+window.janbiLoadPosts = async function() {
+ if(!currentUser){postsBox.replaceChildren(safeText("div","سجّل الدخول لعرض منشورات المدينة.","empty"));return;}
+ postsBox.replaceChildren(safeText("div","جارٍ تحميل المنشورات...","empty"));
+ try {
+  const q=query(collection(db,"posts"),where("city","==",citySelect.value));
+  const snap=await getDocs(q);
+  renderPosts(snap.docs.map(d=>({id:d.id,...d.data()})));
+ } catch(e) { postsBox.replaceChildren(safeText("div","تعذر تحميل المنشورات. تحقق من قواعد Firestore.","empty")); console.error(e); }
+};
+
+try {
+ const app=initializeApp(firebaseConfig);
+ const auth=getAuth(app);
+ const db=getFirestore(app);
+ window.janbiFirebase={app,auth,db};
+ firebaseStatus.textContent="تم تهيئة Firebase.";
+
+ document.getElementById("signupBtn").addEventListener("click",async()=>{
+  const name=document.getElementById("displayName").value.trim();
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(name.length<2){status.textContent="اكتب اسم عرض من حرفين على الأقل.";return;}
+  try{
+   const cred=await createUserWithEmailAndPassword(auth,email,password);
+   await updateProfile(cred.user,{displayName:name});
+   await setDoc(doc(db,"users",cred.user.uid),{name,city:citySelect.value,createdAt:serverTimestamp()});
+   status.textContent="تم إنشاء الحساب.";
+  }catch(e){showError(e);}
+ });
+ document.getElementById("loginBtn").addEventListener("click",async()=>{
+  try{await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);}
+  catch(e){showError(e);}
+ });
+ document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth);}catch(e){showError(e);}});
+ document.getElementById("saveProfileBtn").addEventListener("click",async()=>{
+  if(!currentUser)return;
+  try{
+   const city=document.getElementById("profileCity").value;
+   await updateDoc(doc(db,"users",currentUser.uid),{city});
+   citySelect.value=city;cityLabel.textContent=city;status.textContent="تم حفظ مدينتك.";window.janbiLoadPosts();
+  }catch(e){status.textContent="تعذر حفظ المدينة. تحقق من ملف المستخدم وقواعد Firestore.";}
+ });
+ onAuthStateChanged(auth,user=>{
+  currentUser=user;
+  signedOut.hidden=!!user; signedIn.hidden=!user;
+  if(user){
+   currentName=user.displayName||"عضو JANBI";
+   document.getElementById("profileCity").value=citySelect.value;
+   loadBlockedUsers().then(()=>window.janbiLoadPosts());
+   document.getElementById("userLabel").textContent=currentName;
+   status.textContent="مرحباً بك في JANBI.";
+  } else {currentName="";status.textContent="سجّل الدخول لنشر منشوراتك وحفظها.";}
+  window.janbiLoadPosts();
+ });
+ document.getElementById("publish").addEventListener("click",async()=>{
+  const field=document.getElementById("postText");
+  const value=field.value.trim();
+  if(!currentUser){status.textContent="يجب تسجيل الدخول قبل النشر.";return;}
+  if(value.length<2){status.textContent="اكتب منشوراً قصيراً أولاً.";return;}
+  if(value.length>1000){status.textContent="المنشور طويل جداً (الحد 1000 حرف).";return;}
+  try{
+   await addDoc(collection(db,"posts"),{
+    uid:currentUser.uid,name:currentName,city:citySelect.value,text:value,likesCount:0,createdAt:serverTimestamp()
+   });
+   field.value=""; status.textContent="تم نشر المنشور.";
+   window.janbiLoadPosts();
+  }catch(e){status.textContent="تعذر النشر. راجع قواعد Firestore.";console.error(e);}
+ });
+} catch(e) {
+ console.error(e);
+ firebaseStatus.textContent="فشل إعداد Firebase؛ تحقق من إعدادات المشروع.";
+ status.textContent="تعذر الاتصال بخدمات Firebase.";
+}
+</script>
+</body>
+</html>
