@@ -44,20 +44,41 @@ footer{text-align:center;color:#94a0b2;font-size:11px;padding:12px}
 <main class="wrap">
  <div class="notice">📍 يعرض JANBI محتوى المدينة التي تختارها فقط في هذا النموذج التجريبي. لا نعرض موقعك الدقيق أو مكان وجودك المباشر.</div>
  <section class="panel" id="accountPanel">
-  <h3>حساب JANBI</h3>
-  <div id="signedOut">
-   <input id="displayName" placeholder="اسم العرض" maxlength="40" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
-   <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
-   <input id="password" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="current-password" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
-   <div class="actions"><button class="primary" id="signupBtn">إنشاء حساب</button><button class="soft" id="loginBtn">تسجيل الدخول</button></div>
+  <div id="authChoice">
+   <div style="text-align:center;padding:14px 4px 18px">
+    <div style="font-size:38px;margin-bottom:8px">👋</div>
+    <h2 style="margin:0 0 8px;color:var(--blue)">مرحباً بك في JANBI</h2>
+    <p class="meta">العالم أقرب مما تتخيل</p>
+   </div>
+   <button class="primary" id="goLogin" style="width:100%;padding:13px;margin-bottom:10px">تسجيل الدخول</button>
+   <button class="soft" id="goSignup" style="width:100%;padding:13px">إنشاء حساب جديد</button>
+  </div>
+  <div id="signupPage" hidden>
+   <h3>إنشاء حساب جديد</h3>
+   <p class="meta">أدخل معلوماتك لإنشاء حساب JANBI.</p>
+   <input id="firstName" autocomplete="given-name" placeholder="الاسم" maxlength="30" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:7px 0">
+   <input id="lastName" autocomplete="family-name" placeholder="النسب" maxlength="40" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:7px 0">
+   <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:7px 0">
+   <input id="password" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:7px 0">
+   <button class="primary" id="signupBtn" style="width:100%;padding:12px;margin-top:8px">إنشاء الحساب</button>
+   <button class="soft" id="backAuth" style="width:100%;margin-top:9px">رجوع</button>
+  </div>
+  <div id="loginPage" hidden>
+   <h3>تسجيل الدخول</h3>
+   <p class="meta">أدخل بريدك الإلكتروني وكلمة المرور.</p>
+   <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="username" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:7px 0">
+   <input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:7px 0">
+   <button class="primary" id="loginBtn" style="width:100%;padding:12px;margin-top:8px">دخول</button>
+   <button class="soft" id="backAuthLogin" style="width:100%;margin-top:9px">رجوع</button>
   </div>
   <div id="signedIn" hidden><strong id="userLabel"></strong><p class="meta">أنت مسجل الدخول.</p>
-<label class="meta" for="profileCity">مدينتي الظاهرة في JANBI</label>
-<select id="profileCity" style="display:block;margin:7px 0 10px;color:#174b9d;border:1px solid var(--line)">
-<option>سطات</option><option>الدار البيضاء</option><option>الرباط</option><option>مراكش</option><option>آسفي</option><option>الجديدة</option><option>بني ملال</option><option>فاس</option><option>طنجة</option><option>أكادير</option><option>وجدة</option></select>
-<button class="soft" id="saveProfileBtn">حفظ المدينة</button>
-<button class="soft" id="logoutBtn">تسجيل الخروج</button></div>
-  <p class="meta" id="accountStatus" role="status">سجّل الدخول لنشر منشوراتك وحفظها.</p>
+   <label class="meta" for="profileCity">مدينتي الظاهرة في JANBI</label>
+   <select id="profileCity" style="display:block;margin:7px 0 10px;color:#174b9d;border:1px solid var(--line)">
+   <option>سطات</option><option>الدار البيضاء</option><option>الرباط</option><option>مراكش</option><option>آسفي</option><option>الجديدة</option><option>بني ملال</option><option>فاس</option><option>طنجة</option><option>أكادير</option><option>وجدة</option></select>
+   <button class="soft" id="saveProfileBtn">حفظ المدينة</button>
+   <button class="soft" id="logoutBtn">تسجيل الخروج</button>
+  </div>
+  <p class="meta" id="accountStatus" role="status">اختر تسجيل الدخول أو إنشاء حساب.</p>
  </section>
  <nav class="tabs">
   <button class="tab active" data-tab="feed">منشورات المدينة</button>
@@ -140,9 +161,7 @@ function showError(error) {
   "auth/invalid-email":"البريد الإلكتروني غير صحيح.",
   "auth/weak-password":"كلمة المرور ضعيفة؛ استعمل 8 أحرف على الأقل.",
   "auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.",
-  "auth/network-request-failed":"تعذر الاتصال؛ تحقق من الإنترنت.",
-  "auth/too-many-requests":"محاولات كثيرة؛ انتظر قبل المحاولة مجدداً.",
-  "permission-denied":"تم تسجيل الدخول، لكن صلاحيات Firestore تمنع العملية."
+  "auth/network-request-failed":"تعذر الاتصال؛ تحقق من الإنترنت."
  };
  status.textContent = messages[error.code] || ("حدث خطأ: " + error.message);
 }
@@ -281,69 +300,37 @@ try {
  window.janbiFirebase={app,auth,db};
  firebaseStatus.textContent="تم تهيئة Firebase.";
 
- function displaySignedInUser(user, nameOverride) {
-  currentUser=user;
-  currentName=nameOverride || user.displayName || "عضو JANBI";
-  signedOut.hidden=true;
-  signedIn.hidden=false;
-  document.getElementById("userLabel").textContent=currentName;
-  document.getElementById("profileCity").value=citySelect.value;
-  status.textContent="مرحباً بك في JANBI.";
-  window.janbiLoadPosts();
-  window.janbiLoadPeople();
+ const authChoice=document.getElementById("authChoice");
+ const signupPage=document.getElementById("signupPage");
+ const loginPage=document.getElementById("loginPage");
+ function showAuthPage(page){
+  authChoice.hidden=page!=="choice";
+  signupPage.hidden=page!=="signup";
+  loginPage.hidden=page!=="login";
+  status.textContent=page==="choice"?"اختر تسجيل الدخول أو إنشاء حساب.":"";
  }
+ document.getElementById("goSignup").addEventListener("click",()=>showAuthPage("signup"));
+ document.getElementById("goLogin").addEventListener("click",()=>showAuthPage("login"));
+ document.getElementById("backAuth").addEventListener("click",()=>showAuthPage("choice"));
+ document.getElementById("backAuthLogin").addEventListener("click",()=>showAuthPage("choice"));
 
  document.getElementById("signupBtn").addEventListener("click",async()=>{
-  const button=document.getElementById("signupBtn");
-  const name=document.getElementById("displayName").value.trim();
+  const firstName=document.getElementById("firstName").value.trim();
+  const lastName=document.getElementById("lastName").value.trim();
+  const name=(firstName+" "+lastName).trim();
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
-  if(name.length<2){status.textContent="اكتب اسم عرض من حرفين على الأقل.";return;}
-  if(!email || !document.getElementById("email").checkValidity()){status.textContent="أدخل بريداً إلكترونياً صحيحاً.";return;}
-  if(password.length<6){status.textContent="كلمة المرور يجب أن تكون 6 أحرف على الأقل.";return;}
-  button.disabled=true; button.textContent="جاري إنشاء الحساب...";
+  if(firstName.length<2 || lastName.length<2){status.textContent="اكتب الاسم والنسب بشكل صحيح.";return;}
   try{
    const cred=await createUserWithEmailAndPassword(auth,email,password);
-   try { await updateProfile(cred.user,{displayName:name}); } catch(profileError) { console.warn("updateProfile:",profileError); }
-   displaySignedInUser(cred.user,name);
-   try{
-    await setDoc(doc(db,"users",cred.user.uid),{
-     uid:cred.user.uid,name,city:citySelect.value,createdAt:serverTimestamp()
-    },{merge:true});
-    status.textContent="تم إنشاء الحساب وحفظ الملف الشخصي.";
-   }catch(profileDocError){
-    console.error("users profile write:",profileDocError);
-    status.textContent="تم إنشاء الحساب والدخول، لكن تعذر حفظ الملف الشخصي. راجع قواعد Firestore.";
-   }
+   await updateProfile(cred.user,{displayName:name});
+   await setDoc(doc(db,"users",cred.user.uid),{name,city:citySelect.value,createdAt:serverTimestamp()});
+   status.textContent="تم إنشاء الحساب.";
   }catch(e){showError(e);}
-  finally{button.disabled=false;button.textContent="إنشاء حساب";}
  });
  document.getElementById("loginBtn").addEventListener("click",async()=>{
-  const button=document.getElementById("loginBtn");
-  button.disabled=true;button.textContent="جاري تسجيل الدخول...";
-  try{
-   const cred=await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);
-   displaySignedInUser(cred.user);
-   status.textContent="تم تسجيل الدخول بنجاح.";
-   try{
-    const profileRef=doc(db,"users",cred.user.uid);
-    const profileSnap=await getDoc(profileRef);
-    if(profileSnap.exists()){
-     const data=profileSnap.data();
-     currentName=data.name || cred.user.displayName || "عضو JANBI";
-     document.getElementById("userLabel").textContent=currentName;
-     if(data.city){document.getElementById("profileCity").value=data.city;citySelect.value=data.city;cityLabel.textContent=data.city;}
-    }else{
-     await setDoc(profileRef,{uid:cred.user.uid,name:cred.user.displayName||"عضو JANBI",city:citySelect.value,createdAt:serverTimestamp()},{merge:true});
-    }
-    status.textContent="مرحباً بك في JANBI.";
-    window.janbiLoadPosts();window.janbiLoadPeople();
-   }catch(profileError){
-    console.error("profile load:",profileError);
-    status.textContent="تم تسجيل الدخول، لكن تعذر تحميل ملفك الشخصي. تحقق من قواعد Firestore.";
-   }
-  }catch(e){showError(e);}
-  finally{button.disabled=false;button.textContent="تسجيل الدخول";}
+  try{await signInWithEmailAndPassword(auth,document.getElementById("loginEmail").value.trim(),document.getElementById("loginPassword").value);}
+  catch(e){showError(e);}
  });
  document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth);}catch(e){showError(e);}});
  document.getElementById("saveProfileBtn").addEventListener("click",async()=>{
@@ -356,20 +343,17 @@ try {
  });
  onAuthStateChanged(auth,user=>{
   currentUser=user;
-  signedOut.hidden=!!user;
   signedIn.hidden=!user;
+  authChoice.hidden=!!user;
+  signupPage.hidden=true;
+  loginPage.hidden=true;
   if(user){
    currentName=user.displayName||"عضو JANBI";
-   document.getElementById("userLabel").textContent=currentName;
    document.getElementById("profileCity").value=citySelect.value;
-   status.textContent="مرحباً بك في JANBI.";
    loadBlockedUsers().then(()=>{window.janbiLoadPosts();window.janbiLoadPeople();});
-  } else {
-   currentName="";
-   status.textContent="سجّل الدخول لنشر منشوراتك وحفظها.";
-   peopleCache=[];
-   peopleBox.replaceChildren(safeText("div","سجّل الدخول لعرض أعضاء مدينتك.","empty"));
-  }
+   document.getElementById("userLabel").textContent=currentName;
+   status.textContent="مرحباً بك في JANBI.";
+  } else {currentName="";status.textContent="سجّل الدخول لنشر منشوراتك وحفظها.";}
   window.janbiLoadPosts();
  });
  document.getElementById("peopleSearch").addEventListener("input",renderPeople);
