@@ -140,7 +140,9 @@ function showError(error) {
   "auth/invalid-email":"البريد الإلكتروني غير صحيح.",
   "auth/weak-password":"كلمة المرور ضعيفة؛ استعمل 8 أحرف على الأقل.",
   "auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.",
-  "auth/network-request-failed":"تعذر الاتصال؛ تحقق من الإنترنت."
+  "auth/network-request-failed":"تعذر الاتصال؛ تحقق من الإنترنت.",
+  "auth/too-many-requests":"محاولات كثيرة؛ انتظر قبل المحاولة مجدداً.",
+  "permission-denied":"تم تسجيل الدخول، لكن صلاحيات Firestore تمنع العملية."
  };
  status.textContent = messages[error.code] || ("حدث خطأ: " + error.message);
 }
@@ -279,21 +281,69 @@ try {
  window.janbiFirebase={app,auth,db};
  firebaseStatus.textContent="تم تهيئة Firebase.";
 
+ function displaySignedInUser(user, nameOverride) {
+  currentUser=user;
+  currentName=nameOverride || user.displayName || "عضو JANBI";
+  signedOut.hidden=true;
+  signedIn.hidden=false;
+  document.getElementById("userLabel").textContent=currentName;
+  document.getElementById("profileCity").value=citySelect.value;
+  status.textContent="مرحباً بك في JANBI.";
+  window.janbiLoadPosts();
+  window.janbiLoadPeople();
+ }
+
  document.getElementById("signupBtn").addEventListener("click",async()=>{
+  const button=document.getElementById("signupBtn");
   const name=document.getElementById("displayName").value.trim();
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
   if(name.length<2){status.textContent="اكتب اسم عرض من حرفين على الأقل.";return;}
+  if(!email || !document.getElementById("email").checkValidity()){status.textContent="أدخل بريداً إلكترونياً صحيحاً.";return;}
+  if(password.length<6){status.textContent="كلمة المرور يجب أن تكون 6 أحرف على الأقل.";return;}
+  button.disabled=true; button.textContent="جاري إنشاء الحساب...";
   try{
    const cred=await createUserWithEmailAndPassword(auth,email,password);
-   await updateProfile(cred.user,{displayName:name});
-   await setDoc(doc(db,"users",cred.user.uid),{name,city:citySelect.value,createdAt:serverTimestamp()});
-   status.textContent="تم إنشاء الحساب.";
+   try { await updateProfile(cred.user,{displayName:name}); } catch(profileError) { console.warn("updateProfile:",profileError); }
+   displaySignedInUser(cred.user,name);
+   try{
+    await setDoc(doc(db,"users",cred.user.uid),{
+     uid:cred.user.uid,name,city:citySelect.value,createdAt:serverTimestamp()
+    },{merge:true});
+    status.textContent="تم إنشاء الحساب وحفظ الملف الشخصي.";
+   }catch(profileDocError){
+    console.error("users profile write:",profileDocError);
+    status.textContent="تم إنشاء الحساب والدخول، لكن تعذر حفظ الملف الشخصي. راجع قواعد Firestore.";
+   }
   }catch(e){showError(e);}
+  finally{button.disabled=false;button.textContent="إنشاء حساب";}
  });
  document.getElementById("loginBtn").addEventListener("click",async()=>{
-  try{await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);}
-  catch(e){showError(e);}
+  const button=document.getElementById("loginBtn");
+  button.disabled=true;button.textContent="جاري تسجيل الدخول...";
+  try{
+   const cred=await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);
+   displaySignedInUser(cred.user);
+   status.textContent="تم تسجيل الدخول بنجاح.";
+   try{
+    const profileRef=doc(db,"users",cred.user.uid);
+    const profileSnap=await getDoc(profileRef);
+    if(profileSnap.exists()){
+     const data=profileSnap.data();
+     currentName=data.name || cred.user.displayName || "عضو JANBI";
+     document.getElementById("userLabel").textContent=currentName;
+     if(data.city){document.getElementById("profileCity").value=data.city;citySelect.value=data.city;cityLabel.textContent=data.city;}
+    }else{
+     await setDoc(profileRef,{uid:cred.user.uid,name:cred.user.displayName||"عضو JANBI",city:citySelect.value,createdAt:serverTimestamp()},{merge:true});
+    }
+    status.textContent="مرحباً بك في JANBI.";
+    window.janbiLoadPosts();window.janbiLoadPeople();
+   }catch(profileError){
+    console.error("profile load:",profileError);
+    status.textContent="تم تسجيل الدخول، لكن تعذر تحميل ملفك الشخصي. تحقق من قواعد Firestore.";
+   }
+  }catch(e){showError(e);}
+  finally{button.disabled=false;button.textContent="تسجيل الدخول";}
  });
  document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth);}catch(e){showError(e);}});
  document.getElementById("saveProfileBtn").addEventListener("click",async()=>{
@@ -306,14 +356,20 @@ try {
  });
  onAuthStateChanged(auth,user=>{
   currentUser=user;
-  signedOut.hidden=!!user; signedIn.hidden=!user;
+  signedOut.hidden=!!user;
+  signedIn.hidden=!user;
   if(user){
    currentName=user.displayName||"عضو JANBI";
-   document.getElementById("profileCity").value=citySelect.value;
-   loadBlockedUsers().then(()=>{window.janbiLoadPosts();window.janbiLoadPeople();});
    document.getElementById("userLabel").textContent=currentName;
+   document.getElementById("profileCity").value=citySelect.value;
    status.textContent="مرحباً بك في JANBI.";
-  } else {currentName="";status.textContent="سجّل الدخول لنشر منشوراتك وحفظها.";}
+   loadBlockedUsers().then(()=>{window.janbiLoadPosts();window.janbiLoadPeople();});
+  } else {
+   currentName="";
+   status.textContent="سجّل الدخول لنشر منشوراتك وحفظها.";
+   peopleCache=[];
+   peopleBox.replaceChildren(safeText("div","سجّل الدخول لعرض أعضاء مدينتك.","empty"));
+  }
   window.janbiLoadPosts();
  });
  document.getElementById("peopleSearch").addEventListener("input",renderPeople);
