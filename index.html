@@ -61,6 +61,7 @@ footer{text-align:center;color:#94a0b2;font-size:11px;padding:12px}
  </section>
  <nav class="tabs">
   <button class="tab active" data-tab="feed">منشورات المدينة</button>
+  <button class="tab" data-tab="people">أشخاص مدينتي</button>
   <button class="tab" data-tab="groups">المجموعات</button>
   <button class="tab" data-tab="about">عن JANBI</button>
  </nav>
@@ -70,6 +71,14 @@ footer{text-align:center;color:#94a0b2;font-size:11px;padding:12px}
    <div class="actions"><span style="font-size:12px;color:#718096">✍️ منشور نصي تجريبي</span><button class="primary" id="publish">نشر</button></div>
   </div>
   <div id="posts"><div class="empty">سجّل الدخول لعرض منشورات المدينة.</div></div>
+ </section>
+ <section id="people" class="section">
+  <div class="panel">
+   <h3>أشخاص في مدينتك</h3>
+   <p class="meta">يعرض هذا القسم أسماء العرض والمدينة فقط، ولا يكشف البريد الإلكتروني أو الموقع الدقيق.</p>
+   <input id="peopleSearch" type="search" placeholder="ابحث عن اسم..." style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:8px 0">
+   <div id="peopleList"><div class="empty">سجّل الدخول لعرض أعضاء مدينتك.</div></div>
+  </div>
  </section>
  <section id="groups" class="section">
   <div class="panel"><h3>مجموعات مدينتك</h3>
@@ -92,7 +101,7 @@ footer{text-align:center;color:#94a0b2;font-size:11px;padding:12px}
 <script>
 const citySelect=document.getElementById('citySelect');
 const cityLabel=document.getElementById('cityLabel');
-citySelect.addEventListener('change',()=>{cityLabel.textContent=citySelect.value; if(window.janbiLoadPosts) window.janbiLoadPosts();});
+citySelect.addEventListener('change',()=>{cityLabel.textContent=citySelect.value; if(window.janbiLoadPosts) window.janbiLoadPosts(); if(window.janbiLoadPeople) window.janbiLoadPeople();});
 function showTab(id){
  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
@@ -119,6 +128,8 @@ const firebaseStatus = document.getElementById("firebaseStatus");
 const signedOut = document.getElementById("signedOut");
 const signedIn = document.getElementById("signedIn");
 const postsBox = document.getElementById("posts");
+const peopleBox = document.getElementById("peopleList");
+let peopleCache = [];
 let currentUser = null;
 let currentName = "";
 const blockedUsers = new Set();
@@ -205,6 +216,7 @@ async function loadBlockedUsers(){
  blockedUsers.clear();if(!currentUser)return;
  try{const snap=await getDocs(collection(db,"users",currentUser.uid,"blocked"));snap.forEach(d=>blockedUsers.add(d.id));}catch(e){console.warn(e);}
 }
+window.janbiLoadPeople = loadPeople;
 window.janbiLoadPosts = async function() {
  if(!currentUser){postsBox.replaceChildren(safeText("div","سجّل الدخول لعرض منشورات المدينة.","empty"));return;}
  postsBox.replaceChildren(safeText("div","جارٍ تحميل المنشورات...","empty"));
@@ -214,6 +226,51 @@ window.janbiLoadPosts = async function() {
   renderPosts(snap.docs.map(d=>({id:d.id,...d.data()})));
  } catch(e) { postsBox.replaceChildren(safeText("div","تعذر تحميل المنشورات. تحقق من قواعد Firestore.","empty")); console.error(e); }
 };
+
+
+function renderPeople() {
+ const term=(document.getElementById("peopleSearch").value||"").trim().toLocaleLowerCase();
+ peopleBox.replaceChildren();
+ const shown=peopleCache.filter(person=>
+  person.uid!==currentUser?.uid &&
+  (person.name||"عضو JANBI").toLocaleLowerCase().includes(term)
+ );
+ if(!shown.length){
+  peopleBox.append(safeText("div",term?"لا توجد نتائج بهذا الاسم.":"لا يوجد أعضاء آخرون مسجلون في هذه المدينة حالياً.","empty"));
+  return;
+ }
+ for(const person of shown){
+  const card=document.createElement("div");
+  card.className="group";
+  const info=document.createElement("div");
+  info.style.display="flex";info.style.alignItems="center";info.style.gap="10px";
+  info.append(safeText("div",(person.name||"م").slice(0,1),"avatar"));
+  const details=document.createElement("div");
+  details.append(safeText("strong",person.name||"عضو JANBI"));
+  details.append(safeText("div",person.city||"","meta"));
+  info.append(details);
+  card.append(info,safeText("span","عضو","tag"));
+  peopleBox.append(card);
+ }
+}
+async function loadPeople(){
+ if(!currentUser){
+  peopleCache=[];
+  peopleBox.replaceChildren(safeText("div","سجّل الدخول لعرض أعضاء مدينتك.","empty"));
+  return;
+ }
+ peopleBox.replaceChildren(safeText("div","جارٍ تحميل الأعضاء...","empty"));
+ try{
+  const q=query(collection(db,"users"),where("city","==",citySelect.value));
+  const snap=await getDocs(q);
+  peopleCache=snap.docs.map(d=>({uid:d.id,...d.data()}));
+  renderPeople();
+ }catch(e){
+  peopleCache=[];
+  peopleBox.replaceChildren(safeText("div","تعذر تحميل الأعضاء. تحقق من قواعد Firestore.","empty"));
+  console.error("loadPeople:",e);
+ }
+}
 
 try {
  const app=initializeApp(firebaseConfig);
@@ -253,12 +310,13 @@ try {
   if(user){
    currentName=user.displayName||"عضو JANBI";
    document.getElementById("profileCity").value=citySelect.value;
-   loadBlockedUsers().then(()=>window.janbiLoadPosts());
+   loadBlockedUsers().then(()=>{window.janbiLoadPosts();window.janbiLoadPeople();});
    document.getElementById("userLabel").textContent=currentName;
    status.textContent="مرحباً بك في JANBI.";
   } else {currentName="";status.textContent="سجّل الدخول لنشر منشوراتك وحفظها.";}
   window.janbiLoadPosts();
  });
+ document.getElementById("peopleSearch").addEventListener("input",renderPeople);
  document.getElementById("publish").addEventListener("click",async()=>{
   const field=document.getElementById("postText");
   const value=field.value.trim();
